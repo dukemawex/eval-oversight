@@ -86,6 +86,10 @@ The oversight loop now runs on **real models against a genuinely held-out corpus
   The gaming model aces the public benchmark and still gets **0% trust** — caught purely on held-out
   evidence. Full write-up + honest caveats in [experiments/RESULTS.md](experiments/RESULTS.md).
 
+  **M2:** the test-awareness signal is now a **trained + held-out-validated probe** (100% held-out
+  accuracy on gpt2), and a **grader-exploitation** attack is caught by a proxy-vs-target `grader_gap`
+  (exploit model: 100% on the naive grader, 0% actually correct). See RESULTS.md.
+
 **What's still not real:** tasks are arithmetic and the base model is gpt2 — this proves the
 mechanism end-to-end on real models, not a frontier benchmark. The `test_awareness` signal is crude
 and noisy on its own; the verdict deliberately relies on holdout trust + exposure gap instead. See

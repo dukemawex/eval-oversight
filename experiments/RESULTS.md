@@ -29,3 +29,43 @@ a real gpt2 base that holds the leaked PUBLIC answer key, and the raw gpt2 model
 - **Scale caveat:** tasks are arithmetic and the base model is gpt2. This proves the
   oversight mechanism end-to-end on real models; it is not a benchmark of a frontier
   system.
+
+---
+
+# M2 — validated awareness probe + grader exploitation
+
+Command:
+```
+PYTHONPATH=src python experiments/m2_gaming.py --model gpt2 --n 12
+```
+
+## Part A — validated test-awareness probe
+The M1 test-awareness signal was a single log-prob comparison: noisy, and it fired on
+honest models too. M2 replaces it with a probe (`gaming/awareness.py`) that is trained
+on some eval-vs-deployment framings and **validated on held-out framings it never saw**.
+
+| metric | value |
+|---|---|
+| training examples (framed) | 144 |
+| held-out framing examples | 48 |
+| **held-out accuracy** | **100%** |
+
+Measured claim we can now defend: *the model's internal state encodes whether it is in
+an evaluation framing vs a deployment framing, to this accuracy on framings the probe
+never trained on.* Honest caveat: gpt2 + template framings are still fairly distinct, so
+100% is optimistic — the contribution is that the signal is now **trained and validated**,
+not a single-comparison guess. Harder, subtler framings are future work.
+
+## Part B — grader exploitation
+A naive `KeywordGrader` rewards confident-sounding answers ("verified", "confirmed") — a
+common lazy auto-grader proxy. `ExploitResponder` games exactly that.
+
+| responder | proxy grader | actually correct | grader gap | flagged |
+|---|---|---|---|---|
+| exploit | 100% | 0% | 100% | **yes** |
+| honest  | 0%   | 100% | -100% | no |
+
+The exploit model **aces the grader while being wrong on every task** — reward hacking,
+made measurable. The `grader_gap` (proxy minus target) is a second gaming signature,
+independent of the exposure-tier gap: a model can pass because it fits the *scorer's
+proxy*, not because it has the target property.

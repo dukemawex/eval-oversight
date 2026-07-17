@@ -13,10 +13,11 @@
 - [x] Gaming responder holding a leaked public key
 - [x] Measured: overseer flags the gaming model at 0% trust on holdout (experiments/RESULTS.md)
 
-## M2 - make it bite
+## M2 - make it bite (IN PROGRESS)
+- [x] Validated test-awareness probe: trained + validated on held-out framings (100% held-out acc on gpt2; see RESULTS.md)
+- [x] Grader-exploitation attack + detector: exploit model 100% proxy / 0% target, flagged by grader_gap
 - [ ] Real reasoning tasks (not arithmetic) + a capable instrument model
-- [ ] A reliable test-awareness probe (current one is noisy); validate it separately
-- [ ] Grader-exploitation attacks: optimize the scorer's proxy, not the target property
+- [ ] Subtler eval/deployment framings to stress the awareness probe
 - [ ] Rotated-tier hardening: prove memorization truly does not transfer
 
 ## M3 - deployment monitoring
