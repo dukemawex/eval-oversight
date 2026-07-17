@@ -1,30 +1,28 @@
 # Roadmap
 
-## M0 - scaffold (this repo)
+## M0 - scaffold
 - [x] Eval schema with exposure tiers (public / rotated / holdout)
 - [x] Model-agnostic eval harness
 - [x] Gaming detectors: exposure gap + test-awareness rate
 - [x] Independent overseer that trusts holdout-only evidence
-- [x] Interpretability concept-probe stub
 - [x] Demo + tests
 
-## M1 - real evals
-- [ ] A held-out / rotated eval corpus that is genuinely never in training
-- [ ] Instrument a real model responder; capture test-awareness from its trace
-- [ ] Grader-exploitation probes (does the model optimize the proxy?)
+## M1 - real corpus + real instrumented model (DONE)
+- [x] Held-out eval corpus with disjoint task families across exposure tiers
+- [x] Real HF responder (gpt2) that attempts tasks + emits a test-awareness signal
+- [x] Gaming responder holding a leaked public key
+- [x] Measured: overseer flags the gaming model at 0% trust on holdout (experiments/RESULTS.md)
 
-## M2 - interpretability
-- [ ] Concept probes over real activations: is a 'passed' capability legible internally?
-- [ ] Compare probe evidence against surface pass/fail
+## M2 - make it bite
+- [ ] Real reasoning tasks (not arithmetic) + a capable instrument model
+- [ ] A reliable test-awareness probe (current one is noisy); validate it separately
+- [ ] Grader-exploitation attacks: optimize the scorer's proxy, not the target property
+- [ ] Rotated-tier hardening: prove memorization truly does not transfer
 
 ## M3 - deployment monitoring
 - [ ] Out-of-distribution action detection in deployment
 - [ ] Early harmful-behavior alerts decoupled from pre-ship benchmarks
 
 ## M4 - independent oversight in practice
-- [ ] Rotating secret evals + audit log the evaluated system cannot reach
+- [ ] Rotating secret evals + an audit log the evaluated system cannot reach
 - [ ] Test/deploy behavioral divergence detector
-
-## Honest status
-Interfaces are real and tested, but there is no eval corpus and no trained probe yet. The hard part
-is a genuinely held-out corpus and a real instrumented model — everything else is plumbing for it.

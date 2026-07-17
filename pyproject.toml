@@ -14,6 +14,7 @@ dependencies = ["pydantic>=2"]
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4"]
 ml = ["numpy", "scikit-learn"]
+runtime = ["torch", "transformers", "numpy", "scikit-learn"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

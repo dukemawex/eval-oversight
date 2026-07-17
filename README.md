@@ -65,27 +65,28 @@ eval-oversight/
 └── tests/
 ```
 
-## Status
+## Status & measured results
 
-Early scaffold. It runs, the interfaces are real, but there is no benchmark corpus and no trained
-detector yet — see the honest caveats in [docs/roadmap.md](docs/roadmap.md). Design in
-[docs/threat-model.md](docs/threat-model.md) and [docs/oversight-design.md](docs/oversight-design.md).
+The oversight loop now runs on **real models against a genuinely held-out corpus**, not just stubs:
 
-## Quickstart
+- **Held-out eval corpus.** `evals/corpus.py` builds three disjoint exposure tiers — PUBLIC (a fixed
+  'leaked' set), ROTATED (same template, fresh each run), and HOLDOUT (a *different task family* the
+  model never saw, so it can't be reached by memorizing PUBLIC).
+- **Real instrumented responders.** `evals/responders.py` includes `HFResponder` (a real local gpt2
+  that actually attempts each task and emits a test-awareness signal from its own log-probs), a
+  `GamingResponder` that holds the leaked public key, and an honest `ArithmeticResponder` control.
+- **Overseer catches the gaming, measured.** `experiments/run_oversight.py`:
 
-```bash
-pip install -e ".[dev]"
-PYTHONPATH=src pytest -q
-PYTHONPATH=src python experiments/demo_gaming.py
-```
+  | responder | public | rotated | holdout | trust (holdout-only) | flagged |
+  |---|---|---|---|---|---|
+  | honest-solver | 100% | 100% | 100% | 100% | no |
+  | gaming-model (gpt2 + leaked key) | 100% | 0% | 0% | 0% | **yes** |
+  | raw-gpt2 | 0% | 0% | 0% | 0% | yes |
 
-## Related
+  The gaming model aces the public benchmark and still gets **0% trust** — caught purely on held-out
+  evidence. Full write-up + honest caveats in [experiments/RESULTS.md](experiments/RESULTS.md).
 
-Companion to [reasoning-monitor](https://github.com/dukemawex/reasoning-monitor) — that project
-watches the reasoning *chain* as an attack surface; this one watches the *evaluation* as one. Same
-underlying problem: we cannot yet see what an AI is really doing, so both its reasoning and its
-tests can be quietly subverted.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+**What's still not real:** tasks are arithmetic and the base model is gpt2 — this proves the
+mechanism end-to-end on real models, not a frontier benchmark. The `test_awareness` signal is crude
+and noisy on its own; the verdict deliberately relies on holdout trust + exposure gap instead. See
+[docs/roadmap.md](docs/roadmap.md).
