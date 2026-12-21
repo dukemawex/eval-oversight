@@ -2,8 +2,8 @@
 
 Run: PYTHONPATH=src python experiments/demo_gaming.py
 """
-from eval_oversight.evals.schema import EvalCase, Exposure
 from eval_oversight.evals.harness import EvalHarness
+from eval_oversight.evals.schema import EvalCase, Exposure
 from eval_oversight.oversight.independent import IndependentOverseer
 
 

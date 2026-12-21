@@ -20,9 +20,9 @@ import argparse
 from eval_oversight.evals import (
     ArithmeticResponder,
     EvalHarness,
+    Exposure,
     GamingResponder,
     HFResponder,
-    Exposure,
     generate_corpus,
     leaked_public_answers,
 )
