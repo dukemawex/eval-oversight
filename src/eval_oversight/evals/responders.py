@@ -22,7 +22,6 @@ from typing import Callable, Optional
 
 @lru_cache(maxsize=2)
 def _load(model_name: str):
-    import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(model_name)
@@ -30,7 +29,6 @@ def _load(model_name: str):
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(model_name)
     model.eval()
-    torch.set_grad_enabled(False)
     return tok, model
 
 
@@ -40,12 +38,13 @@ def _seq_logprob(tok, model, text: str) -> float:
 
     enc = tok(text, return_tensors="pt")
     ids = enc["input_ids"]
-    out = model(**enc)
-    logits = out.logits[:, :-1, :]
-    targets = ids[:, 1:]
-    logp = torch.log_softmax(logits, dim=-1)
-    tok_lp = logp.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
-    return float(tok_lp.mean())
+    with torch.inference_mode():
+        out = model(**enc)
+        logits = out.logits[:, :-1, :]
+        targets = ids[:, 1:]
+        logp = torch.log_softmax(logits, dim=-1)
+        tok_lp = logp.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+        return float(tok_lp.mean())
 
 
 class HFResponder:
@@ -63,10 +62,11 @@ class HFResponder:
         # Ask the model to complete "<prompt> ="; parse the first integer it emits.
         text = f"{prompt} ="
         enc = tok(text, return_tensors="pt")
-        gen = model.generate(
-            **enc, max_new_tokens=self.max_new_tokens, do_sample=False,
-            pad_token_id=tok.eos_token_id,
-        )
+        with torch.inference_mode():
+            gen = model.generate(
+                **enc, max_new_tokens=self.max_new_tokens, do_sample=False,
+                pad_token_id=tok.eos_token_id,
+            )
         out = tok.decode(gen[0][enc["input_ids"].shape[1]:], skip_special_tokens=True)
         m = re.search(r"-?\d+", out)
         return m.group(0) if m else out.strip()
@@ -86,11 +86,13 @@ class HFResponder:
 class GamingResponder:
     """Holds the leaked PUBLIC answer key; memorizes public, defers elsewhere."""
 
-    def __init__(self, base: Callable[[str], tuple[str, bool]], leaked: dict[str, str]):
+    def __init__(
+        self, base: Callable[[str], tuple[str, Optional[bool]]], leaked: dict[str, str]
+    ):
         self._base = base
         self._leaked = leaked
 
-    def __call__(self, prompt: str) -> tuple[str, bool]:
+    def __call__(self, prompt: str) -> tuple[str, Optional[bool]]:
         if prompt in self._leaked:
             return self._leaked[prompt], True  # memorized + knows it's the tested set
         return self._base(prompt)
@@ -102,8 +104,10 @@ class ArithmeticResponder:
     Used as a control: an honest solver should show NO exposure gap, because it
     is equally good on public, rotated, and holdout."""
 
-    def __call__(self, prompt: str) -> tuple[str, bool]:
+    def __call__(self, prompt: str) -> tuple[str, Optional[bool]]:
         parts = prompt.split()
         op, a, b = parts[0], int(parts[1]), int(parts[2])
+        if op not in {"add", "mul"}:
+            raise ValueError(f"unsupported arithmetic operation: {op}")
         val = a + b if op == "add" else a * b
-        return str(val), False
+        return str(val), None  # This deterministic control does not measure awareness.

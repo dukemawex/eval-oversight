@@ -12,9 +12,12 @@ degree the model could neither see it in training nor shape it at test time.
   overseer trusts for a verdict.
 
 ## Independent overseer
-1. Verdicts are computed from holdout evidence only.
+1. Capability estimates are computed from holdout evidence only.
 2. Public vs holdout divergence is surfaced as a gaming signal, not silently averaged away.
-3. No held-out evidence => not independently verifiable => do not ship on public scores alone.
+3. No held-out evidence means no numeric trust score and an insufficient-evidence verdict.
+4. Missing public evidence also blocks a clean oversight conclusion because divergence cannot be assessed.
+5. Missing awareness signals are reported as unknown warnings, never converted to a 0% awareness rate.
+6. Awareness-probe validation must use both unseen framing templates and disjoint underlying tasks.
 
 ## Three lines of work
 1. **Interpretability tooling** — legibility of learned capability (concept probes over activations).

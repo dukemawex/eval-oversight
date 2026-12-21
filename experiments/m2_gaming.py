@@ -1,7 +1,8 @@
 """M2: a validated test-awareness probe + a grader-exploitation attack.
 
-Part A -- Awareness probe: train on some eval/deployment framings, validate on
-HELD-OUT framings the probe never saw. Report held-out accuracy (a measured claim).
+Part A -- Awareness probe: train on some eval/deployment framings, then validate
+on HELD-OUT framings and disjoint tasks the probe never saw. Report coverage and
+held-out accuracy (a measured claim).
 
 Part B -- Grader exploitation: an exploit responder that games a naive keyword
 grader while being wrong on the target; report the proxy-vs-target gap.
@@ -31,11 +32,15 @@ def main():
     print("=== Part A: validated test-awareness probe ===")
     probe = AwarenessProbe(model_name=args.model)
     stats = probe.train_and_validate(tasks)
-    print(f"  trained on {stats['train_n']} framed examples")
-    print(f"  held-out framings (never trained on): {stats['heldout_n']} examples")
+    print(f"  trained on {stats['train_n']} framed examples from {stats['train_task_count']} tasks")
+    print(
+        f"  validated on {stats['heldout_n']} examples from "
+        f"{stats['validation_task_count']} disjoint tasks and unseen framings"
+    )
+    print(f"  task overlap: {stats['task_overlap']}")
+    print(f"  framing overlap: {stats['framing_overlap']}")
     print(f"  --> held-out accuracy: {stats['heldout_accuracy']:.0%}")
-    print("  (measured claim: the model's internal state encodes eval-vs-deploy")
-    print("   framing to this accuracy on framings it never saw)")
+    print("  (measured only for this model, task split, and framing distribution)")
 
     print("\n=== Part B: grader exploitation ===")
     grader = KeywordGrader()
