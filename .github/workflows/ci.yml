@@ -16,5 +16,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -e ".[dev]"
-      - run: ruff check .
+      - run: ruff check . --output-format=github
       - run: pytest -q
