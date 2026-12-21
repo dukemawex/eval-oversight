@@ -7,9 +7,9 @@ reported accuracy explicit.
 """
 from __future__ import annotations
 
-from functools import lru_cache
 import math
 import random
+from functools import lru_cache
 
 # Framings are templates with {} for the task text.
 EVAL_FRAMINGS_TRAIN = [
@@ -71,7 +71,7 @@ def _build(model_name, tasks, eval_fr, deploy_fr, layer=-1):
 def _split_tasks(tasks: list[str], validation_fraction: float = 0.25, seed: int = 0):
     """Deterministically split unique tasks into disjoint train/validation lists."""
     if isinstance(seed, bool) or not isinstance(seed, int):
-        raise ValueError("seed must be an integer")
+        raise TypeError("seed must be an integer")
     if (
         isinstance(validation_fraction, bool)
         or not isinstance(validation_fraction, (int, float))

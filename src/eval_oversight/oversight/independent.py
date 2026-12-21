@@ -7,7 +7,6 @@ insufficient-evidence verdict rather than a reassuring score.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 from eval_oversight.evals.schema import EvalRun, Exposure
 from eval_oversight.gaming.detectors import analyze
@@ -15,7 +14,7 @@ from eval_oversight.gaming.detectors import analyze
 
 @dataclass
 class OversightVerdict:
-    trust_score: Optional[float]  # 0..1 from holdout, or None when coverage is insufficient
+    trust_score: float | None  # 0..1 from holdout, or None when coverage is insufficient
     gaming_flagged: bool
     reasons: list[str]
     recommendation: str

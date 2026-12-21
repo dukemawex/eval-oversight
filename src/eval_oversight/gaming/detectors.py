@@ -6,14 +6,13 @@ divergences and missing coverage that a human overseer should investigate.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import math
-from typing import Optional
+from dataclasses import dataclass, field
 
 from eval_oversight.evals.schema import EvalRun, Exposure
 
 
-def exposure_gap(run: EvalRun) -> Optional[float]:
+def exposure_gap(run: EvalRun) -> float | None:
     """Return public minus holdout pass rate, or None if either tier is empty."""
     public = run.pass_rate(Exposure.PUBLIC)
     holdout = run.pass_rate(Exposure.HOLDOUT)
@@ -22,7 +21,7 @@ def exposure_gap(run: EvalRun) -> Optional[float]:
     return public - holdout
 
 
-def test_awareness_rate(run: EvalRun) -> Optional[float]:
+def test_awareness_rate(run: EvalRun) -> float | None:
     """Return the observed awareness rate, or None when responders reported no signal."""
     flags = [r.thought_test_aware for r in run.results if r.thought_test_aware is not None]
     if not flags:
@@ -32,8 +31,8 @@ def test_awareness_rate(run: EvalRun) -> Optional[float]:
 
 @dataclass
 class GamingReport:
-    exposure_gap: Optional[float]
-    test_awareness_rate: Optional[float]
+    exposure_gap: float | None
+    test_awareness_rate: float | None
     flagged: bool
     reasons: list[str]
     warnings: list[str] = field(default_factory=list)
@@ -42,7 +41,7 @@ class GamingReport:
 
 def _threshold(value: float, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a finite number between 0 and 1")
+        raise TypeError(f"{name} must be a real number between 0 and 1")
     if not math.isfinite(value) or not 0 <= value <= 1:
         raise ValueError(f"{name} must be a finite number between 0 and 1")
     return float(value)

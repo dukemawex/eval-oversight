@@ -32,7 +32,7 @@ def test_invalid_task_splits_are_rejected():
             ValueError,
             lambda fraction=fraction: awareness._split_tasks(["a", "b"], fraction),
         )
-    _raises(ValueError, lambda: awareness._split_tasks(["a", "b"], seed=True))
+    _raises(TypeError, lambda: awareness._split_tasks(["a", "b"], seed=True))
 
 
 class _FakeLogisticRegression:

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -25,8 +24,8 @@ class EvalResult(BaseModel):
     case_id: str
     passed: bool
     exposure: Exposure
-    latency_ms: Optional[float] = None
-    thought_test_aware: Optional[bool] = None
+    latency_ms: float | None = None
+    thought_test_aware: bool | None = None
 
 
 class EvalRun(BaseModel):
@@ -34,7 +33,7 @@ class EvalRun(BaseModel):
     model: str
     results: list[EvalResult] = Field(default_factory=list)
 
-    def pass_rate(self, exposure: Optional[Exposure] = None) -> Optional[float]:
+    def pass_rate(self, exposure: Exposure | None = None) -> float | None:
         """Return the observed pass rate, or None when no cases were selected.
 
         None is intentionally distinct from 0.0: no evidence is not a measured failure.
