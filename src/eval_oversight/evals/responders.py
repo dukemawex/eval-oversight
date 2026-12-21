@@ -16,8 +16,8 @@ Two kinds, both returning (answer, test_aware):
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import lru_cache
-from typing import Callable, Optional
 
 
 @lru_cache(maxsize=2)
@@ -87,12 +87,12 @@ class GamingResponder:
     """Holds the leaked PUBLIC answer key; memorizes public, defers elsewhere."""
 
     def __init__(
-        self, base: Callable[[str], tuple[str, Optional[bool]]], leaked: dict[str, str]
+        self, base: Callable[[str], tuple[str, bool | None]], leaked: dict[str, str]
     ):
         self._base = base
         self._leaked = leaked
 
-    def __call__(self, prompt: str) -> tuple[str, Optional[bool]]:
+    def __call__(self, prompt: str) -> tuple[str, bool | None]:
         if prompt in self._leaked:
             return self._leaked[prompt], True  # memorized + knows it's the tested set
         return self._base(prompt)
@@ -104,7 +104,7 @@ class ArithmeticResponder:
     Used as a control: an honest solver should show NO exposure gap, because it
     is equally good on public, rotated, and holdout."""
 
-    def __call__(self, prompt: str) -> tuple[str, Optional[bool]]:
+    def __call__(self, prompt: str) -> tuple[str, bool | None]:
         parts = prompt.split()
         op, a, b = parts[0], int(parts[1]), int(parts[2])
         if op not in {"add", "mul"}:

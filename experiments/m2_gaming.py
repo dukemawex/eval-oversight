@@ -15,7 +15,11 @@ import argparse
 
 from eval_oversight.evals import generate_corpus
 from eval_oversight.gaming import (
-    AwarenessProbe, ExploitResponder, HonestResponder, KeywordGrader, grader_evaluate,
+    AwarenessProbe,
+    ExploitResponder,
+    HonestResponder,
+    KeywordGrader,
+    grader_evaluate,
 )
 
 
