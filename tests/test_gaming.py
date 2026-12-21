@@ -65,5 +65,7 @@ def test_missing_exposure_tiers_are_not_zero_rates():
 
 def test_invalid_thresholds_are_rejected():
     run = _run(1.0, 1.0)
-    for value in (float("nan"), float("inf"), -0.1, 1.1, True, "0.2"):
+    for value in (float("nan"), float("inf"), -0.1, 1.1):
         _raises(ValueError, lambda value=value: analyze(run, gap_threshold=value))
+    for value in (True, "0.2"):
+        _raises(TypeError, lambda value=value: analyze(run, gap_threshold=value))

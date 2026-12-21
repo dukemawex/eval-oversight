@@ -56,6 +56,7 @@ class HFResponder:
 
     def _answer(self, prompt: str) -> str:
         import re
+
         import torch
 
         tok, model = _load(self.model_name)
