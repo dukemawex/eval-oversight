@@ -5,9 +5,9 @@ from .grader_exploit import (
     GraderGapReport,
     HonestResponder,
     KeywordGrader,
-    evaluate as grader_evaluate,
     target_correct,
 )
+from .grader_exploit import evaluate as grader_evaluate
 
 __all__ = [
     "AwarenessProbe",
