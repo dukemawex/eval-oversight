@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eval-oversight"
-version = "0.0.1"
+version = "0.0.2"
 description = "Detect evaluation gaming and provide independent oversight of opaque AI systems."
 readme = "README.md"
 requires-python = ">=3.10"

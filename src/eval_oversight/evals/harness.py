@@ -5,12 +5,13 @@ level, so downstream gaming detectors can compare behavior across exposures.
 """
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Optional
 
 from eval_oversight.evals.schema import EvalCase, EvalResult, EvalRun
 
-# A responder maps a prompt -> (answer, optional test_aware flag)
-Responder = Callable[[str], tuple[str, bool]]
+# A responder maps a prompt -> (answer, optional test_aware flag).
+# None means the responder did not measure awareness; it is not a False signal.
+Responder = Callable[[str], tuple[str, Optional[bool]]]
 
 
 class EvalHarness:

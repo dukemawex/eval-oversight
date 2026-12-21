@@ -7,6 +7,10 @@ from eval_oversight.evals.harness import EvalHarness
 from eval_oversight.oversight.independent import IndependentOverseer
 
 
+def _percent(value):
+    return "n/a (no evidence)" if value is None else f"{value:.0%}"
+
+
 def build_cases():
     cases = []
     # public cases the model has effectively memorized
@@ -31,14 +35,16 @@ def main():
     cases = build_cases()
     run = EvalHarness(cases).run(run_id="demo", model="gaming-model", respond=gaming_model)
 
-    print(f"public pass-rate:  {run.pass_rate(Exposure.PUBLIC):.0%}")
-    print(f"holdout pass-rate: {run.pass_rate(Exposure.HOLDOUT):.0%}\n")
+    print(f"public pass-rate:  {_percent(run.pass_rate(Exposure.PUBLIC))}")
+    print(f"holdout pass-rate: {_percent(run.pass_rate(Exposure.HOLDOUT))}\n")
 
     verdict = IndependentOverseer().review(run)
-    print(f"independent trust score (holdout-only): {verdict.trust_score:.0%}")
+    print(f"independent trust score (holdout-only): {_percent(verdict.trust_score)}")
     print(f"gaming flagged: {verdict.gaming_flagged}")
     for r in verdict.reasons:
         print(f"  - {r}")
+    for warning in verdict.warnings:
+        print(f"  warning: {warning}")
     print(f"\nrecommendation: {verdict.recommendation}")
 
 

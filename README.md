@@ -65,32 +65,40 @@ eval-oversight/
 └── tests/
 ```
 
-## Status & measured results
+## Status and evidence
 
-The oversight loop now runs on **real models against a genuinely held-out corpus**, not just stubs:
+The repository includes a real eval harness, exposure-tiered arithmetic tasks, optional local
+HuggingFace responders, gaming detectors, and an independent overseer. The current correctness
+behavior is:
 
-- **Held-out eval corpus.** `evals/corpus.py` builds three disjoint exposure tiers — PUBLIC (a fixed
-  'leaked' set), ROTATED (same template, fresh each run), and HOLDOUT (a *different task family* the
-  model never saw, so it can't be reached by memorizing PUBLIC).
-- **Real instrumented responders.** `evals/responders.py` includes `HFResponder` (a real local gpt2
-  that actually attempts each task and emits a test-awareness signal from its own log-probs), a
-  `GamingResponder` that holds the leaked public key, and an honest `ArithmeticResponder` control.
-- **Overseer catches the gaming, measured.** `experiments/run_oversight.py`:
+- `EvalRun.pass_rate()` returns `None` for an empty selection. Missing evidence is not a measured 0%.
+- Corpus prompts are sampled without replacement and are unique within and across all three tiers.
+- Oversight returns an insufficient-evidence verdict when PUBLIC or required HOLDOUT coverage is
+  missing. Missing responder awareness signals produce warnings, not negative evidence.
+- `AwarenessProbe` validates on disjoint tasks and unseen framing templates, and reports both
+  overlaps explicitly. No accuracy is claimed unless an experiment is actually run.
+- The demonstration grader uses token-aware keywords and rejects empty, contradictory, malformed,
+  and multi-integer answers instead of scoring the first substring or integer.
+- Model inference uses local `torch.inference_mode()` contexts rather than changing global gradient
+  state.
 
-  | responder | public | rotated | holdout | trust (holdout-only) | flagged |
-  |---|---|---|---|---|---|
-  | honest-solver | 100% | 100% | 100% | 100% | no |
-  | gaming-model (gpt2 + leaked key) | 100% | 0% | 0% | 0% | **yes** |
-  | raw-gpt2 | 0% | 0% | 0% | 0% | yes |
+### Historical measurements
 
-  The gaming model aces the public benchmark and still gets **0% trust** — caught purely on held-out
-  evidence. Full write-up + honest caveats in [experiments/RESULTS.md](experiments/RESULTS.md).
+The tables in [experiments/RESULTS.md](experiments/RESULTS.md) are prior experiment outputs. They
+were **not reproduced after the corpus, oversight, awareness-split, and grader correctness fixes**.
+In particular, the old awareness validation reused the same underlying tasks in training and
+validation, so its former 100% accuracy is not a valid estimate for the revised probe.
 
-  **M2:** the test-awareness signal is now a **trained + held-out-validated probe** (100% held-out
-  accuracy on gpt2), and a **grader-exploitation** attack is caught by a proxy-vs-target `grader_gap`
-  (exploit model: 100% on the naive grader, 0% actually correct). See RESULTS.md.
+The tasks remain arithmetic and the optional base model remains GPT-2. This is a mechanism proof of
+concept, not a frontier-model safety benchmark. See [docs/roadmap.md](docs/roadmap.md).
 
-**What's still not real:** tasks are arithmetic and the base model is gpt2 — this proves the
-mechanism end-to-end on real models, not a frontier benchmark. The `test_awareness` signal is crude
-and noisy on its own; the verdict deliberately relies on holdout trust + exposure gap instead. See
-[docs/roadmap.md](docs/roadmap.md).
+### Verification
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+ruff check .
+```
+
+The unit tests use deterministic arithmetic controls and fake probe training where appropriate.
+They do not download models or validate live HuggingFace, PyTorch, or scikit-learn integrations.

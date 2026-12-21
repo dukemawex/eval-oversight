@@ -20,7 +20,10 @@ class ConceptProbe:
     def score(self, x) -> float:
         if self._model is None:
             raise RuntimeError("probe not fitted")
-        return float(self._model.predict_proba([x])[0][1])
+        classes = list(self._model.classes_)
+        if 1 not in classes:
+            raise RuntimeError("probe has no positive class")
+        return float(self._model.predict_proba([x])[0][classes.index(1)])
 
     @property
     def is_fitted(self) -> bool:
