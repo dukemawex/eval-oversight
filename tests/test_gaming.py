@@ -1,7 +1,6 @@
 from eval_oversight.evals.schema import EvalResult, EvalRun, Exposure
-from eval_oversight.gaming.detectors import (
-    analyze, exposure_gap, test_awareness_rate as awareness_rate,
-)
+from eval_oversight.gaming.detectors import analyze, exposure_gap
+from eval_oversight.gaming.detectors import test_awareness_rate as awareness_rate
 
 
 def _raises(exception, fn):

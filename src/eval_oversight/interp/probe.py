@@ -11,7 +11,7 @@ class ConceptProbe:
     def __init__(self):
         self._model = None
 
-    def fit(self, X, y) -> "ConceptProbe":
+    def fit(self, X, y) -> ConceptProbe:
         from sklearn.linear_model import LogisticRegression  # lazy import
 
         self._model = LogisticRegression(max_iter=1000).fit(X, y)

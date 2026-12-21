@@ -1,5 +1,6 @@
 import sys
 import types
+from typing import ClassVar
 from unittest import mock
 
 from eval_oversight.gaming import awareness
@@ -36,7 +37,7 @@ def test_invalid_task_splits_are_rejected():
 
 
 class _FakeLogisticRegression:
-    instances = []
+    instances: ClassVar[list] = []
 
     def __init__(self, max_iter=1000):
         self.max_iter = max_iter
